@@ -1,6 +1,10 @@
 # Writing the report
 
-Edit [main.tex](main.tex) and [references.bib](references.bib). The manuscript uses the course template’s REVTeX 4.2 reprint layout with the PRL journal option. The italic text in square brackets gives writing prompts. Replace it with your group’s measurements and arguments. Include the public GitHub URL in the manuscript.
+Write each Results section in its owner's file. [Kevin · A](../kevin/report.tex) · [Wing · B](../wing/report.tex) · [Dustin · C](../dustin/report.tex) · [Luca · D](../luca/report.tex)
+
+[main.tex](main.tex) assembles the four sections in order. Edit the abstract, introduction, shared methods, conclusion and contributions there. Put citations in [references.bib](references.bib). Replace the italic drafting prompts with your group's measurements and arguments.
+
+Save a report figure in your own `figures/` folder. Inside your `report.tex`, refer to it with a relative path, for example `\includegraphics[width=\columnwidth]{figures/collapse.pdf}` once you have created that PDF.
 
 ## Build
 
@@ -11,7 +15,7 @@ cd report
 latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir=build main.tex
 ```
 
-Open `report/build/main.pdf`. For Overleaf, create a blank project and upload `main.tex`, `references.bib` and any figures used by your draft. Select `main.tex` as the main document and pdfLaTeX as the compiler. The original course project is also available as a [local ZIP](course-template.zip) or through the [course Overleaf link](https://www.overleaf.com/read/drwctbrvmzfs#705aa6).
+Open `report/build/main.pdf`. For Overleaf, put `main.tex` and `references.bib` at the project root. Beside them, create folders named `kevin`, `wing`, `dustin` and `luca`. Upload each person's `report.tex` and any cited `figures/` into the matching folder. Select `main.tex` as the main document and pdfLaTeX as the compiler. The original course project is also available as a [local ZIP](course-template.zip) or through the [course Overleaf link](https://www.overleaf.com/read/drwctbrvmzfs#705aa6).
 
 ## Plan the four pages
 

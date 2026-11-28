@@ -1,7 +1,14 @@
 \documentclass[reprint,amsmath,amssymb,aps,prl]{revtex4-2}
 \usepackage{graphicx}
+\usepackage{import}
 \usepackage{bm}
 \usepackage[hidelinks]{hyperref}
+
+% The local build runs in report/. On Overleaf main.tex may be at the project root.
+\newcommand{\membersection}[1]{%
+  \IfFileExists{#1/report.tex}
+    {\subimport{#1/}{report.tex}}
+    {\subimport{../#1/}{report.tex}}}
 
 % Replace each printed drafting prompt with your text before submission.
 \newcommand{\draftprompt}[1]{\textit{[#1]}}
@@ -41,41 +48,10 @@ how correlation enters each uncertainty estimate~\cite{Flyvbjerg:1989}. Give
 the measured speedup over the course code with comparable hardware and settings.}
 
 \section{Results}
-\paragraph{A. Single-bond validation.}
-\draftprompt{Derive the radial probability density and leading correction to
-the mean bond length. At $T=1$, compare the quadrature reference with the
-sampled mean and its autocorrelation-aware error.}
-
-\paragraph{B. Coil--globule transition.}
-\draftprompt{Plot $\sqrt{\langle R_g^2\rangle}$, $\langle U\rangle/N$,
-$C_V/N$ and $\tau_{\mathrm{int}}(R_g^2)$ against $T$ for both chain lengths.
-Indicate the uncertainty method for the heat capacity and units for the
-autocorrelation time. Identify the temperature interval supported by the size
-data and assess any heat-capacity peak independently.}
-
-\paragraph{C. Proposal bias.}
-\draftprompt{Derive the reverse-to-forward Gaussian proposal ratio for the
-Hastings rule~\cite{Hastings:1970}. At $N=16$, $T=1$, compare the three
-samplers' mean $R_g^2$, diagonal tensor entries, acceptance and autocorrelation
-times. Use uncertainties when assessing agreement or directional anisotropy.
-Test and explain the $N=2$ bond-length result.}
-
-\paragraph{D. Sequence and structure.}
-\draftprompt{Compare the size, heat capacity and nonbonded H--H contact
-curves across all four sequences. State how you located collapse for each.
-At $T=0.3$, report the H and P root-mean-square distances to the whole-chain
-center of mass where defined. Show the individual contact maps for at least
-three independent seeds per sequence using common axes and a common color scale.
-Explain what replicate disagreement implies for uncertainty and discuss the
-evidence for a unique structure.}
-
-% Example figure insertion once the group has its own figure:
-% \begin{figure}
-%   \centering
-%   \includegraphics[width=\columnwidth]{collapse.pdf}
-%   \caption{Describe the two chain lengths, plotted statistic, and error bars.}
-%   \label{fig:collapse}
-% \end{figure}
+\membersection{kevin}
+\membersection{wing}
+\membersection{dustin}
+\membersection{luca}
 
 \section{Conclusion}
 \draftprompt{Connect the collapse and sequence results to the opening
@@ -96,7 +72,8 @@ The initial prompt, translated from Chinese with the path omitted, was
 \emph{Help me organize this repository for a four-person team to do Problem~4
 as a final project. Use English, download everything needed, and design and
 write the division of work in English.} A follow-up asked Codex to match the
-assigned names to the tasks and write an individual guide for each person.
+assigned names to the tasks, write an individual guide for each person, and
+organize the files into individual workspaces.
 One discrepancy surfaced during setup. The handout describes a
 \texttt{types} argument, but direct inspection of the downloaded starter
 found no such argument.
