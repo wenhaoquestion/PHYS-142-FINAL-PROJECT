@@ -1,0 +1,5 @@
+# Tested together with CPython 3.12. Use this stack for Parts A–D.
+numpy==1.26.4
+scipy==1.13.1
+matplotlib==3.9.2
+numba==0.60.0

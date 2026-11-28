@@ -1,0 +1,79 @@
+# Polymer collapse with Markov chain Monte Carlo
+
+**UC San Diego · PHYS 142/242 · Fall 2026 · Final Project 4**
+
+As a chain of beads cools, at what temperature does it become compact? If half the beads are hydrophobic, does their order determine which beads meet? Our four-person project uses a three-dimensional bead–spring model to study these questions. The required experiments generate their own data.
+
+**Start here:** [Choose your role and see the handoffs](TEAM_PLAN.md) · [Read the assignment, pp. 7–8](final_projects.pdf#page=7) · [Open the report scaffold](report/main.tex)
+
+## Run the first simulation
+
+Use **CPython 3.12**. From a terminal on macOS or Linux:
+
+```sh
+git clone https://github.com/wenhaoquestion/PHYS-142-FINAL-PROJECT.git
+cd PHYS-142-FINAL-PROJECT
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python run_pilot.py
+```
+
+On Windows PowerShell, create the environment with `py -3.12 -m venv .venv`, then use `.\.venv\Scripts\python.exe` in place of `python` in the remaining commands. If you received the ZIP, extract it and open a terminal in the folder containing this README.
+
+On the Mac used to prepare the project, the environment is already installed. From the project folder, run `.venv/bin/python run_pilot.py`. To reinstall offline on that Mac, activate a Python 3.12 environment and run `python -m pip install --no-index --find-links .wheelhouse -r requirements.txt`. The shared source ZIP is portable. The wheel cache is local to this Apple Silicon Mac.
+
+The default pilot starts two H beads one bond length apart and makes 1,000 sweeps at T = 1 with seed 142. It prints the acceptance fraction and saves `outputs/pilot.npz`. To give the sequence lead a 16-bead trajectory to try:
+
+```sh
+python run_pilot.py --sequence HHPPHHPPHHPPHHPP --temperature 0.3 --sweeps 100 --seed 143 --output outputs/hhpp-pilot.npz
+```
+
+Each run starts from a straight chain and includes relaxation from the first sweep. Use these short runs to check code and data flow. Choose production lengths and burn-in from the behavior of the observable at each temperature. Reusing an output path replaces that file.
+
+## Read a trajectory
+
+```python
+import numpy as np
+
+with np.load("outputs/pilot.npz") as run:
+    print(run.files)
+    print(run["coordinates"].shape)  # (1000 sweeps, 2 beads, 3 coordinates)
+    print(run["energy"][:5])         # total energy after each of the first five sweeps
+```
+
+One sweep is N attempted single-bead moves. At index `t`, `coordinates[t]`, `energy[t]`, and `rg2[t]` refer to the same end-of-sweep state. `accepted[t]` counts accepted moves in that sweep. A sweep with zero acceptances still contributes its state. Sequence, temperature, displacement scale, seed, starting geometry, proposal and save interval are stored in the same file. Keep separate files for each independent run.
+
+## What each person builds
+
+| Lead | Question | First comparison |
+| --- | --- | --- |
+| A · Validation and uncertainty | Does MCMC reproduce the two-bead radial distribution? | At T = 1, compare the mean bond length from quadrature and sampling with a correlation-aware error bar. |
+| B · Coil–globule transition | Where do the N = 16 and 32 all-H chains collapse? | Across T = 0.4–5, compare size, energy per bead, heat capacity per bead and correlation time. |
+| C · Sampler and Hastings correction | What does a proposal biased along x do to the measured shape? | Validate and time a fast local energy update. At N = 16, T = 1, compare three samplers and revisit the N = 2 bond. |
+| D · Sequence and structure | Do chains with the same H/P composition reach the same structures? | Scan four sequences across T = 0.2–4. At T = 0.3, compare H/P radii and contact maps from at least three seeds per sequence. |
+
+The [team plan](TEAM_PLAN.md) gives the deliverables, cross-checks, presentation order and suggested dates. The first handoff is a short reference trace. B and D can start their analysis while C builds the fast sampler and A develops the uncertainty estimates.
+
+## Files and course materials
+
+| File | Use |
+| --- | --- |
+| [Course handout](final_projects.pdf) | Page 1 gives the submission rules. Pages 7–8 give Parts A–D, page 9 finishes the optional extensions, and page 10 lists the references. |
+| [Original sampler](vendor/course/polymer_mcmc.py) | The course's unmodified full-energy baseline. Run it directly with `python vendor/course/polymer_mcmc.py`. |
+| [HP reference energy](hp_reference.py) | The handout describes a `types=` argument that is absent from the downloaded starter. This companion implements Eq. 15 for mixed H/P sequences and supplies reference energies for testing local updates. |
+| [Pilot runner](run_pilot.py) | Symmetric Gaussian moves and a full energy calculation at each proposal. Saves bead positions so everyone can develop their analysis from the same trajectories. |
+| [Lab 12 notebook](vendor/course/lab12.ipynb) | Course examples of blocking, autocorrelation and resampling. [Download provenance and checksums](vendor/course/README.md) |
+| [Report guide](report/README.md) | Editable two-column PRL manuscript, references, the downloaded course Overleaf template, and build instructions. |
+
+Run `python -m unittest discover -s tests` to check the reference energies and the pilot against the original course sampler. The optimized sampler, production scans, uncertainty estimates, and scientific conclusions are the group's work.
+
+## Presentation and submission
+
+The course schedules presentations for **November 30–December 4, 2026**. The talk is about 20 minutes, with all four members speaking. **The report and code are due Friday, December 11, 2026 at 8:00 p.m. Pacific.** The course asks for a public GitHub repository with run instructions, a source ZIP, and a single two-column report PDF of about four pages excluding references. Include the repository URL in the report and submit the PDF to Gradescope under “Final Project Report.” Check the repository's visibility before submission. [Course instructions, p. 1](final_projects.pdf#page=1)
+
+After committing the final source and any inputs needed to reproduce your figures, create the matching ZIP from that commit:
+
+```sh
+git archive --format=zip --prefix=PHYS-142-FINAL-PROJECT/ --output=../phys142-final-source.zip HEAD
+```
