@@ -51,7 +51,7 @@ Select your name to open your folder. Its README gives the commands to run from 
 | Workspace | Files you own | First comparison |
 | --- | --- | --- |
 | [Kevin](kevin/) · A · Validation and uncertainty | [part_a.py](kevin/part_a.py) and [uncertainty.py](kevin/uncertainty.py) | At T = 1, compare the mean bond length from quadrature and sampling with a correlation-aware error bar. |
-| [Wing](wing/) · B · Coil–globule transition | [part_b.py](wing/part_b.py) | Across T = 0.4–5, compare size, energy per bead, heat capacity per bead and correlation time. |
+| [Wing](wing/) · B · Coil–globule transition | [part_b.py](wing/part_b.py) | Run `python -m wing.part_b` to reproduce the [four-panel temperature scan](wing/figures/collapse.png) from the published measurements. |
 | [Dustin](dustin/) · C · Sampler and Hastings correction | [part_c.py](dustin/part_c.py) and [fast_sampler.py](dustin/fast_sampler.py) | Validate and time a fast local energy update. At N = 16, T = 1, compare three samplers and revisit the N = 2 bond. |
 | [Luca Georgescu](luca/) · D · Sequence and structure | [part_d.py](luca/part_d.py) | Scan four sequences across T = 0.2–4. At T = 0.3, compare H/P radii and contact maps from at least three seeds per sequence. |
 
@@ -70,7 +70,7 @@ The [team plan](TEAM_PLAN.md) gives the deliverables, cross-checks, presentation
 | [Lab 12 notebook](vendor/course/lab12.ipynb) | Course examples of blocking, autocorrelation and resampling. [Download provenance and checksums](vendor/course/README.md) |
 | [Report guide](report/README.md) | Editable two-column PRL manuscript, references, the downloaded course Overleaf template, and build instructions. |
 
-Run `python -m unittest discover -s tests` to check the reference energies and the pilot against the original course sampler. The optimized sampler, production scans, uncertainty estimates, and scientific conclusions are the group's work.
+Run `python -m unittest discover -s tests` to check the reference energies and the pilot against the original course sampler. Wing’s [Part B results and reproduction guide](wing/README.md) include the production settings, statistical checks and shared 16-bead trajectories.
 
 ## Presentation and submission
 

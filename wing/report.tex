@@ -1,6 +1,38 @@
 \paragraph{B. Coil--globule transition.}
-\draftprompt{Plot $\sqrt{\langle R_g^2\rangle}$, $\langle U\rangle/N$,
-$C_V/N$ and $\tau_{\mathrm{int}}(R_g^2)$ against $T$ for both chain lengths.
-Indicate the uncertainty method for the heat capacity and units for the
-autocorrelation time. Identify the temperature interval supported by the size
-data and assess any heat-capacity peak independently.}
+Cooling from $T=5$ to $0.4$ reduced the root-mean-square gyration radius
+from $2.275\pm0.007$ to $1.197\pm0.001$ for 16 beads and from
+$3.413\pm0.029$ to $1.516\pm0.001$ for 32 beads (Fig.~\ref{fig:wing-collapse}).
+We located the fastest contraction using the largest adjacent-grid slope,
+$\Delta\sqrt{\langle R_g^2\rangle}/\Delta T$.
+It occurred at $T=1.125$--$1.250$ for 16 beads and $1.750$--$1.875$ for
+32 beads, with slopes $0.581\pm0.056$ and $1.016\pm0.160$, respectively.
+Both intervals are $0.125$ wide. Several neighboring slopes were within two
+standard errors of the largest slope, accounting for shared endpoints.
+The competitive intervals overlapped at $T=1.25$--$1.75$, leaving the
+chain-length shift unresolved.
+
+At $T=0.4$, the mean potential energies per bead were $-1.903$ and
+$-2.666$ for 16 and 32 beads, consistent with favorable contacts in
+the compact chains. The potential heat capacity $C_V/N=\mathrm{Var}(U)/(NT^2)$ reached its
+largest measured value at the cold boundary, $T=0.4$, reaching
+$2.527\pm0.031$ and $2.454\pm0.022$, respectively. Energy fluctuations
+therefore gave no distinct peak in either interval of fastest contraction.
+For each of 17 temperatures per length, two straight and two compact
+starts ran with independent seeds. Gaussian moves with per-coordinate
+width $0.12\sqrt{T}$ gave 31--46\% acceptance. Each run discarded
+120,000 sweeps and retained $0.6$--$2.4$ million, saving every 20 sweeps.
+The largest $R_g^2$ correlation time was about 5,906 sweeps for 32 beads
+at $T=1.625$. Its 2.4 million retained sweeps correspond to roughly
+200 independent size measurements for that replica.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/collapse.pdf}
+\caption{All-H chains across temperature in reduced units. Thick segments in
+(a) mark the largest measured size slopes. Panels (a)--(c) show one
+standard error from a contiguous-block jackknife over the four runs,
+recomputing each observable after each deletion. Panel (d) shows the longest
+integrated correlation time of $R_g^2$ among the four runs at each point,
+on a logarithmic scale.}
+\label{fig:wing-collapse}
+\end{figure*}
