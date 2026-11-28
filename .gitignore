@@ -1,0 +1,16 @@
+.venv/
+.wheelhouse/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+outputs/
+dist/
+report/build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.synctex.gz
+*Notes.bib
