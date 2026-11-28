@@ -4,7 +4,7 @@
 
 As a chain of beads cools, at what temperature does it become compact? If half the beads are hydrophobic, does their order determine which beads meet? Our four-person project uses a three-dimensional bead–spring model to study these questions. The required experiments generate their own data.
 
-**Start here:** [See the four assignments and handoffs](TEAM_PLAN.md) · [Read the assignment, pp. 7–8](final_projects.pdf#page=7) · [Open the report scaffold](report/main.tex)
+**Start here:** [See the four assignments and handoffs](TEAM_PLAN.md) · [Find your workspace](#individual-workspaces) · [Read the assignment, pp. 7–8](final_projects.pdf#page=7) · [Open the report scaffold](report/main.tex)
 
 ## Run the first simulation
 
@@ -44,16 +44,18 @@ with np.load("outputs/pilot.npz") as run:
 
 One sweep is N attempted single-bead moves. At index `t`, `coordinates[t]`, `energy[t]`, and `rg2[t]` refer to the same end-of-sweep state. `accepted[t]` counts accepted moves in that sweep. A sweep with zero acceptances still contributes its state. Sequence, temperature, displacement scale, seed, starting geometry, proposal and save interval are stored in the same file. Keep separate files for each independent run.
 
-## What each person builds
+## Individual workspaces
 
-Select your name for your pilot command, analysis steps, checks and handoffs.
+Select your name to open your folder. Its README gives the commands to run from the repository root. Edit your own analysis script and `report.tex`, save local trajectories in `outputs/`, and commit your report figures in `figures/`.
 
-| Lead | Question | First comparison |
+| Workspace | Files you own | First comparison |
 | --- | --- | --- |
-| [Kevin](guides/kevin.md) · A · Validation and uncertainty | Does MCMC reproduce the two-bead radial distribution? | At T = 1, compare the mean bond length from quadrature and sampling with a correlation-aware error bar. |
-| [Wing](guides/wing.md) · B · Coil–globule transition | Where do the N = 16 and 32 all-H chains collapse? | Across T = 0.4–5, compare size, energy per bead, heat capacity per bead and correlation time. |
-| [Dustin](guides/dustin.md) · C · Sampler and Hastings correction | What does a proposal biased along x do to the measured shape? | Validate and time a fast local energy update. At N = 16, T = 1, compare three samplers and revisit the N = 2 bond. |
-| [Luca Georgescu](guides/luca.md) · D · Sequence and structure | Do chains with the same H/P composition reach the same structures? | Scan four sequences across T = 0.2–4. At T = 0.3, compare H/P radii and contact maps from at least three seeds per sequence. |
+| [Kevin](kevin/) · A · Validation and uncertainty | [part_a.py](kevin/part_a.py) and [uncertainty.py](kevin/uncertainty.py) | At T = 1, compare the mean bond length from quadrature and sampling with a correlation-aware error bar. |
+| [Wing](wing/) · B · Coil–globule transition | [part_b.py](wing/part_b.py) | Across T = 0.4–5, compare size, energy per bead, heat capacity per bead and correlation time. |
+| [Dustin](dustin/) · C · Sampler and Hastings correction | [part_c.py](dustin/part_c.py) and [fast_sampler.py](dustin/fast_sampler.py) | Validate and time a fast local energy update. At N = 16, T = 1, compare three samplers and revisit the N = 2 bond. |
+| [Luca Georgescu](luca/) · D · Sequence and structure | [part_d.py](luca/part_d.py) | Scan four sequences across T = 0.2–4. At T = 0.3, compare H/P radii and contact maps from at least three seeds per sequence. |
+
+Kevin owns the shared uncertainty module, and Dustin owns the shared fast sampler. Use these modules from their owners’ folders as they become available. The course starter, pilot runner and environment are shared by everyone.
 
 The [team plan](TEAM_PLAN.md) gives the deliverables, cross-checks, presentation order and suggested dates. The first handoff is a short reference trace. Wing and Luca can start their analysis while Dustin builds the fast sampler and Kevin develops the uncertainty estimates.
 
