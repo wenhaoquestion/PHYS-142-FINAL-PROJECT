@@ -24,9 +24,9 @@ Open `report/build/main.pdf`. For Overleaf, put `main.tex` and `references.bib` 
 | Page 1 | Introduce the physics, state the model and sampling choices, and give the two-bead validation with an uncertainty. |
 | Page 2 | Combine the two chain lengths’ size, energy, heat capacity and autocorrelation results in a labeled figure. Compare the three proposal rules in a compact table. |
 | Page 3 | Compare the four sequence scans and their low-temperature H and P distances. Group panels by observable so readers can compare sequences directly. |
-| Page 4 | Show the seed-resolved contact maps with a shared scale, interpret agreement and trapping, and close with limitations, contributions and the code link. Reserve space for the AI-use appendix. |
+| Page 4 | Show the seed-resolved contact maps with a shared scale, interpret agreement and trapping, and close with limitations, contributions and the code link. |
 
-The handout asks for about four pages including figures and tables, excluding references. After the references, finish with the AI-use appendix (at most half a page). The scaffold records the initial setup assistance. Each member should add their actual use before submission. [Course syllabus, AI-use appendix](https://github.com/jmduarte/phys142/blob/c60c2857e642fec482fc9dc85443e22be316165e/syllabus/syllabus.tex#L193-L201)
+The handout asks for about four pages including figures and tables, excluding references.
 
 ## Sources
 
