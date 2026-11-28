@@ -4,7 +4,7 @@
 
 As a chain of beads cools, at what temperature does it become compact? If half the beads are hydrophobic, does their order determine which beads meet? Our four-person project uses a three-dimensional bead–spring model to study these questions. The required experiments generate their own data.
 
-**Start here:** [Choose your role and see the handoffs](TEAM_PLAN.md) · [Read the assignment, pp. 7–8](final_projects.pdf#page=7) · [Open the report scaffold](report/main.tex)
+**Start here:** [See the four assignments and handoffs](TEAM_PLAN.md) · [Read the assignment, pp. 7–8](final_projects.pdf#page=7) · [Open the report scaffold](report/main.tex)
 
 ## Run the first simulation
 
@@ -46,14 +46,16 @@ One sweep is N attempted single-bead moves. At index `t`, `coordinates[t]`, `ene
 
 ## What each person builds
 
+Select your name for your pilot command, analysis steps, checks and handoffs.
+
 | Lead | Question | First comparison |
 | --- | --- | --- |
-| A · Validation and uncertainty | Does MCMC reproduce the two-bead radial distribution? | At T = 1, compare the mean bond length from quadrature and sampling with a correlation-aware error bar. |
-| B · Coil–globule transition | Where do the N = 16 and 32 all-H chains collapse? | Across T = 0.4–5, compare size, energy per bead, heat capacity per bead and correlation time. |
-| C · Sampler and Hastings correction | What does a proposal biased along x do to the measured shape? | Validate and time a fast local energy update. At N = 16, T = 1, compare three samplers and revisit the N = 2 bond. |
-| D · Sequence and structure | Do chains with the same H/P composition reach the same structures? | Scan four sequences across T = 0.2–4. At T = 0.3, compare H/P radii and contact maps from at least three seeds per sequence. |
+| [Kevin](guides/kevin.md) · A · Validation and uncertainty | Does MCMC reproduce the two-bead radial distribution? | At T = 1, compare the mean bond length from quadrature and sampling with a correlation-aware error bar. |
+| [Wing](guides/wing.md) · B · Coil–globule transition | Where do the N = 16 and 32 all-H chains collapse? | Across T = 0.4–5, compare size, energy per bead, heat capacity per bead and correlation time. |
+| [Dustin](guides/dustin.md) · C · Sampler and Hastings correction | What does a proposal biased along x do to the measured shape? | Validate and time a fast local energy update. At N = 16, T = 1, compare three samplers and revisit the N = 2 bond. |
+| [Luca Georgescu](guides/luca.md) · D · Sequence and structure | Do chains with the same H/P composition reach the same structures? | Scan four sequences across T = 0.2–4. At T = 0.3, compare H/P radii and contact maps from at least three seeds per sequence. |
 
-The [team plan](TEAM_PLAN.md) gives the deliverables, cross-checks, presentation order and suggested dates. The first handoff is a short reference trace. B and D can start their analysis while C builds the fast sampler and A develops the uncertainty estimates.
+The [team plan](TEAM_PLAN.md) gives the deliverables, cross-checks, presentation order and suggested dates. The first handoff is a short reference trace. Wing and Luca can start their analysis while Dustin builds the fast sampler and Kevin develops the uncertainty estimates.
 
 ## Files and course materials
 
