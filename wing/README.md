@@ -4,25 +4,29 @@ At what temperatures do 16- and 32-bead all-H chains shrink fastest, and does th
 
 ![Size, energy per bead, heat capacity per bead, and correlation time across temperature for 16- and 32-bead all-H chains.](figures/collapse.png)
 
-## Reproduce the results
+## Use the existing results
 
-Run these commands from the repository root in the [project Python environment](../README.md#run-the-first-simulation). The following command redraws the figure from the committed [summary table](data/scan.csv) and prints the steepest size intervals and heat-capacity maxima.
+The [summary table](data/scan.csv) already contains the complete Part B scan: both chain lengths, 17 temperatures each, and uncertainties. The [run table](data/runs.csv) records the settings and measurements for all 136 independent runs. To redraw the four panels and print the collapse intervals, run this from the repository root in the [project environment](../README.md#run-the-first-simulation):
 
 ```sh
 python -m wing.part_b
 ```
 
-To rebuild from independently seeded simulations, use a C99 compiler available as `cc` on macOS or Linux. The sampler compiles on first use. The scan writes trajectories under `wing/outputs/` and can resume after interruption.
+This command needs the project Python environment and reads the committed `wing/data/scan.csv`. For individual all-H frames, Luca can open the post-burn-in trajectories in the [handoff ZIP](data/shared_h16.zip).
 
-```sh
-python -m wing.pilot --workers 4
-python -m wing.scan --workers 4 --resume
-python -m wing.part_b --reduce
-python -m wing.handoff
-python -m unittest wing.test_sampler wing.test_statistics
-```
+## Program guide
 
-For one production trajectory, use `python -m wing.scan --n 16 --temperature 1 --replica 0 --resume`. The [run table](data/runs.csv) records the seed, initial state, step, burn-in, retained sweeps, save interval, acceptance, and per-replica measurements.
+Run these commands from the repository root. [part_b.py](part_b.py) handles the CSV tables, statistical analysis, and figures. It calls [kernel.cpp](kernel.cpp) only when a production trajectory needs to be simulated.
+
+| What you have | Command | What it produces |
+| --- | --- | --- |
+| The committed `wing/data/scan.csv` | `python -m wing.part_b` | Redraws `wing/figures/collapse.pdf` and `collapse.png` and prints the steepest size intervals and heat-capacity maxima. |
+| All production NPZ files under `wing/outputs/` | `python -m wing.part_b --reduce` | Reads the run settings in `wing/data/runs.csv`, discards each run’s burn-in, recomputes the run and summary tables, and redraws the figures. |
+| Some or all production NPZ files are missing | `python -m wing.part_b --rebuild` | Reuses available trajectories, simulates missing runs using the settings in `wing/data/runs.csv`, then recomputes the tables and figures. |
+
+Plotting and reduction need only the project Python environment. To simulate missing runs on macOS or Linux, install a C++17 compiler available as `c++`. Python builds and caches the shared library automatically. A fresh clone includes the tables and handoff ZIP. Full production trajectories live in the local `wing/outputs/` directory.
+
+For the original pilot study and the script that produced the team ZIP, see the [archived Part B source](https://github.com/wenhaoquestion/PHYS-142-FINAL-PROJECT/tree/5c05edcf5e037ef87f038d990ca2199feaebee7d/wing).
 
 ## Sampling and uncertainty
 
@@ -32,13 +36,13 @@ A first 14-point scan guided the addition of T = 1.125, 1.625 and 1.875 and long
 
 The three thermodynamic panels pool retained frames and show one standard error from a contiguous-block jackknife. Each resample recomputes `sqrt(mean(rg2))`, `mean(energy)/N`, and `var(energy)/(N*T**2)` using total potential energy and its population variance. The fourth panel shows the longest estimated integrated correlation time of `rg2` among the four replicas, in sweeps. A trajectory of length `L` sweeps contributes roughly `L/(2*tau)` effectively independent size measurements.
 
-The [summary table](data/scan.csv) reports split R-hat for energy and squared radius. Values close to one indicate agreement of replica halves on that observable. The block length targets ten times the longest measured correlation time across squared radius, energy, and squared energy fluctuations. `block_adequate` flags whether each replica has at least eight such blocks with finite estimates. The plotting command compares slopes using the standard error of each difference, including the covariance when two intervals share an endpoint. Intervals within two standard errors of the largest slope overlap between lengths at T = 1.25–1.75. As a separate sensitivity check, the command redraws each measured value from a Gaussian with its estimated standard error.
+The [summary table](data/scan.csv) reports split R-hat for energy and squared radius. Values close to one indicate agreement of replica halves on that observable. The block length targets ten times the longest measured correlation time across squared radius, energy, and squared energy fluctuations. `block_adequate` flags whether each replica has at least eight such blocks with finite estimates. The plotting command compares slopes using the standard error of each difference, including the covariance when two intervals share an endpoint. Intervals within two standard errors of the largest slope overlap between lengths at T = 1.25–1.75.
 
 ## Shared trajectories
 
 The [H16 handoff ZIP](data/shared_h16.zip) contains post-burn-in NPZ files organized by recipient.
 
-- **Luca** gets four independent coordinate traces per overlapping temperature through T = 4. Each file contains 200 equally spaced frames, matched total energies, `rg2`, H–H contact counts and absolute sweep numbers. The export checks each frame against the course energy and size calculations and uses Luca's contact routine. Use the file's `save_every_sweeps` for its sampling interval. To obtain all coordinate frames at 20-sweep spacing, rerun the corresponding H16 settings with `wing.scan` and discard the burn-in recorded in each local file.
+- **Luca** gets four independent coordinate traces per overlapping temperature through T = 4. Each file contains 200 equally spaced frames, matched total energies, `rg2`, H–H contact counts and absolute sweep numbers. The export checks each frame against the course energy and size calculations and uses Luca's contact routine. Use the file's `save_every_sweeps` for its sampling interval. For the full 20-sweep-resolution coordinates, use the matching local `wing/outputs/` file and discard its recorded burn-in.
 - **Kevin and Dustin** get the full retained scalar trace for H16 at T = 1, replica 0, at the original 20-sweep spacing. Use this trace for an independent block-error check. The published curves pool all four replicas. In both exports, `accepted` counts successful moves over the entire interval ending at each saved frame.
 
 For a cross-check, extract `luca/H16_T1_seed1601000.npz` and `kevin/H16_T1_seed1601000.npz` from the ZIP. The 200 coordinate frames give RMS radius 1.49610 and heat capacity per bead 1.47631. The same run's 60,000 retained scalar frames give 1.48908 ± 0.00721 and 1.48179 ± 0.02621, respectively. Use the same frames when comparing analyses.
