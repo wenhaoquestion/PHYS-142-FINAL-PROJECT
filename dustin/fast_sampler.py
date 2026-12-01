@@ -72,7 +72,7 @@ def dustin_delta_energy(x, i, new_position, is_h):
 
 # Single Metropolis step
 @njit(cache=True)
-def dustin_metropolis_step(x, U, T, s, is_h, rng):
+def dustin_metropolis_step(x, U, T, s, is_h, rng, drift, hastings):
 
     N = len(x)
 
@@ -81,6 +81,7 @@ def dustin_metropolis_step(x, U, T, s, is_h, rng):
 
     # Propose a displacement in 3D
     delta = rng.normal(0, s, size=3)
+    delta[0] += drift
     new_position = x[i] + delta
 
     # Calculate local energy change
@@ -89,7 +90,14 @@ def dustin_metropolis_step(x, U, T, s, is_h, rng):
     )
 
     # Metropolis acceptance
-    if delta_U <= 0 or rng.random() < np.exp(-delta_U / T):
+    # if delta_U <= 0 or rng.random() < np.exp(-delta_U / T):
+
+    #log form
+    log_accept = -delta_U/T
+    if hastings:
+        log_accept += -2.0 * drift * delta[0] / s**2
+
+    if log_accept >= 0 or rng.random() < np.exp(log_accept):
 
         x[i] = new_position
         U += delta_U
@@ -140,7 +148,7 @@ def dustin_rg2(x):
 
 # Compiled sweep loop
 @njit(cache=True)
-def dustin_run(x, U, temperature, step, is_h, sweeps, rng):
+def dustin_run(x, U, temperature, step, is_h, sweeps, rng, drift, hastings):
 
     N = len(x)
 
@@ -156,7 +164,7 @@ def dustin_run(x, U, temperature, step, is_h, sweeps, rng):
         for _ in range(N):
 
             U, success = dustin_metropolis_step(
-                x, U, temperature, step, is_h, rng
+                x, U, temperature, step, is_h, rng, drift, hastings
             )
 
             if success:
@@ -171,7 +179,17 @@ def dustin_run(x, U, temperature, step, is_h, sweeps, rng):
 
 # Complete polymer simulation
 def dustin_simulate(sequence="HH", temperature=1.0,
-                    sweeps=1000, step=0.1, seed=142):
+                    sweeps=1000, step=0.1, seed=142, proposal="symmetric"):
+
+    # Choose the proposal: drift along +x, and whether to apply the Hastings factor
+    if proposal == "symmetric":
+        drift, hastings = 0.0, False
+    elif proposal == "biased":
+        drift, hastings = step, False
+    elif proposal == "biased_hastings":
+        drift, hastings = step, True
+    else:
+        raise ValueError("proposal must be 'symmetric', 'biased' or 'biased_hastings'")
 
     rng = np.random.default_rng(seed)
 
@@ -185,7 +203,7 @@ def dustin_simulate(sequence="HH", temperature=1.0,
     U = dustin_total_energy(x, is_h)
 
     coordinates, energies, rg2, accepted = dustin_run(
-        x, U, temperature, step, is_h, sweeps, rng
+        x, U, temperature, step, is_h, sweeps, rng, drift, hastings
     )
 
     return {
@@ -198,7 +216,7 @@ def dustin_simulate(sequence="HH", temperature=1.0,
         "step": step,
         "seed": seed,
         "start": "straight",
-        "proposal": "symmetric",
+        "proposal": proposal,
         "save_every_sweeps": 1
     }
 
