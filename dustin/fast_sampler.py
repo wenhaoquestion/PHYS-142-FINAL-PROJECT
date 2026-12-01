@@ -12,15 +12,20 @@ The working pilot is available at the repository root in run_pilot.py.
 
 
 import numpy as np
+from numba import njit  
 
 K_BOND = 50.0
 R0 = 1.0
 
 
 # Pair interaction energy
-def dustin_pair_energy(ri, rj, i, j, types):
+@njit(cache=True)
+def dustin_pair_energy(ri, rj, i, j, is_h):
 
-    r = np.linalg.norm(ri - rj)
+    dx = ri[0] - rj[0]                                  
+    dy = ri[1] - rj[1]
+    dz = ri[2] - rj[2]
+    r = np.sqrt(dx * dx + dy * dy + dz * dz)
 
     # Harmonic bond between neighboring beads
     if abs(i - j) == 1:
@@ -31,7 +36,7 @@ def dustin_pair_energy(ri, rj, i, j, types):
         return np.inf
 
     # Determine whether both beads are hydrophobic
-    if types[i] == "H" and types[j] == "H":
+    if is_h[i] and is_h[j]:
         c = 1.0
     else:
         c = 0.0
@@ -41,7 +46,8 @@ def dustin_pair_energy(ri, rj, i, j, types):
 
 
 # Optimized local energy change
-def dustin_delta_energy(x, i, new_position, types):
+@njit(cache=True)
+def dustin_delta_energy(x, i, new_position, is_h):
 
     delta_U = 0.0
     N = len(x)
@@ -52,11 +58,11 @@ def dustin_delta_energy(x, i, new_position, types):
             continue
 
         old_energy = dustin_pair_energy(
-            x[i], x[j], i, j, types
+            x[i], x[j], i, j, is_h
         )
 
         new_energy = dustin_pair_energy(
-            new_position, x[j], i, j, types
+            new_position, x[j], i, j, is_h
         )
 
         delta_U += new_energy - old_energy
@@ -65,12 +71,13 @@ def dustin_delta_energy(x, i, new_position, types):
 
 
 # Single Metropolis step
-def dustin_metropolis_step(x, U, T, s, types, rng):
+@njit(cache=True)
+def dustin_metropolis_step(x, U, T, s, is_h, rng):
 
     N = len(x)
 
     # Randomly select a bead
-    i = rng.integers(N)
+    i = rng.integers(0, N)
 
     # Propose a displacement in 3D
     delta = rng.normal(0, s, size=3)
@@ -78,7 +85,7 @@ def dustin_metropolis_step(x, U, T, s, types, rng):
 
     # Calculate local energy change
     delta_U = dustin_delta_energy(
-        x, i, new_position, types
+        x, i, new_position, is_h
     )
 
     # Metropolis acceptance
@@ -102,7 +109,8 @@ def dustin_initialize(N):
 
 
 # Calculate initial total energy
-def dustin_total_energy(x, types):
+@njit(cache=True)
+def dustin_total_energy(x, is_h):
 
     U = 0.0
     N = len(x)
@@ -111,16 +119,17 @@ def dustin_total_energy(x, types):
         for j in range(i + 1, N):
 
             U += dustin_pair_energy(
-                x[i], x[j], i, j, types
+                x[i], x[j], i, j, is_h
             )
 
     return U
 
 
 # Radius of gyration squared
+@njit(cache=True)
 def dustin_rg2(x):
 
-    r_cm = np.mean(x, axis=0)
+    r_cm = x.sum(axis=0) / len(x)
 
     centered = x - r_cm
 
@@ -129,23 +138,17 @@ def dustin_rg2(x):
     return rg2
 
 
-# Complete polymer simulation
-def dustin_simulate(sequence="HH", temperature=1.0,
-                    sweeps=1000, step=0.1, seed=142):
+# Compiled sweep loop
+@njit(cache=True)
+def dustin_run(x, U, temperature, step, is_h, sweeps, rng):
 
-    rng = np.random.default_rng(seed)
-
-    N = len(sequence)
-
-    # Initialize polymer and energy
-    x = dustin_initialize(N)
-    U = dustin_total_energy(x, sequence)
+    N = len(x)
 
     # Arrays to store results
     coordinates = np.empty((sweeps, N, 3))
     energies = np.empty(sweeps)
     rg2 = np.empty(sweeps)
-    accepted = np.zeros(sweeps, dtype=int)
+    accepted = np.zeros(sweeps, dtype=np.int64)
 
     # Main simulation loop
     for sweep in range(sweeps):
@@ -153,15 +156,37 @@ def dustin_simulate(sequence="HH", temperature=1.0,
         for _ in range(N):
 
             U, success = dustin_metropolis_step(
-                x, U, temperature, step, sequence, rng
+                x, U, temperature, step, is_h, rng
             )
 
-            accepted[sweep] += int(success)
+            if success:
+                accepted[sweep] += 1
 
         # Record results after each sweep
         coordinates[sweep] = x
         energies[sweep] = U
         rg2[sweep] = dustin_rg2(x)
+
+    return coordinates, energies, rg2, accepted
+
+# Complete polymer simulation
+def dustin_simulate(sequence="HH", temperature=1.0,
+                    sweeps=1000, step=0.1, seed=142):
+
+    rng = np.random.default_rng(seed)
+
+    # Convert "HHPP..." to a boolean array Numba can use
+    is_h = np.array([c == "H" for c in sequence])
+
+    N = len(sequence)
+
+    # Initialize polymer and energy
+    x = dustin_initialize(N)
+    U = dustin_total_energy(x, is_h)
+
+    coordinates, energies, rg2, accepted = dustin_run(
+        x, U, temperature, step, is_h, sweeps, rng
+    )
 
     return {
         "coordinates": coordinates,
@@ -180,14 +205,22 @@ def dustin_simulate(sequence="HH", temperature=1.0,
 
 # Test simulation when running this file directly
 if __name__ == "__main__":
+    import time
+    dustin_simulate("HHHH", 1.0, 2, 0.1, 0)          # warm-up / compile
 
-    results = dustin_simulate(
-        sequence="H" * 16,
-        temperature=1.0,
-        sweeps=1000,
-        step=0.1,
-        seed=142
-    )
+    start = time.perf_counter()
+    results = dustin_simulate(sequence="H" * 16, temperature=1.0,
+                              sweeps=1000, step=0.1, seed=142)
+    print(f"Run time: {time.perf_counter() - start:.4f} s")
+
+
+    # results = dustin_simulate(
+    #     sequence="H" * 16,
+    #     temperature=1.0,
+    #     sweeps=1000,
+    #     step=0.1,
+    #     seed=142
+    # )
 
     acceptance = results["accepted"].sum() / (1000 * 16)
 
