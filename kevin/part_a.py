@@ -24,14 +24,17 @@ The script
     2. computes the exact <d> by quadrature, at quad's default and a tighter tolerance;
     3. drops the burn-in and averages d, with an error bar that accounts for
        autocorrelation (kevin/uncertainty.py);
-    4. if given a file name, saves the trace and the histogram of d against P(d).
+    4. if given a file name, saves the trace and the histogram of d against P(d),
+       plus a blocking plot (blocking.pdf or .png) and a picture of what blocking
+       does with blocks of 100 sweeps (blocks.pdf or .png) in the same folder.
 
 Run from the repository root:
-    python run_pilot.py --sequence HH --temperature 1 --sweeps 200000 --step 0.1 --seed 102 --output kevin/outputs/production.npz
+    python run_pilot.py --sequence HH --temperature 1 --sweeps 20000 --step 0.1 --seed 102 --output kevin/outputs/production.npz
     python -m kevin.part_a kevin/outputs/production.npz kevin/figures/bond_length.pdf
 """
 
 import sys
+from pathlib import Path
 
 import matplotlib
 
@@ -44,6 +47,7 @@ from kevin.uncertainty import blocking_error, mean_with_error
 from vendor.course.polymer_mcmc import K_BOND, R0
 
 BURN_IN = 1000  # sweeps dropped at the start (the chain starts at d = r0, so this is generous)
+BLOCK = 100     # saved sweeps per block in the blocking check, about 50 tau_int
 
 
 def moment(n, T, tol=1.49e-8):
@@ -81,8 +85,9 @@ def main():
           f"(T = {T:g}, step {float(run['step']):g}, seed {int(run['seed'])}, acceptance {acceptance:.2f})")
     print(f"  tau_int = {tau * every:.2f} sweeps (cutoff W = {window}), "
           f"so about {len(kept) / (2 * tau):.0f} independent samples")
+    blocks = len(kept) // BLOCK            # number of blocks: 190 for 19,000 kept sweeps
     print(f"  error if correlation is ignored: {kept.std(ddof=1) / np.sqrt(len(kept)):.5f}; "
-          f"blocking check, 50 blocks: {blocking_error(kept):.5f}")
+          f"blocking check, {blocks} blocks of {BLOCK} saved sweeps: {blocking_error(kept, blocks):.5f}")
     print(f"MCMC - exact: {mean - exact:+.5f}, which is {(mean - exact) / error:+.2f} standard errors")
 
     # 4. Optional figure (give a file name as the second argument):
@@ -103,6 +108,46 @@ def main():
         b.legend(loc="upper right")
         fig.savefig(sys.argv[2], dpi=200)  # dpi only matters for .png; a .pdf stays vector
         print(f"Saved {sys.argv[2]}")
+
+        # 5. Blocking plot. The blocking error rises with block size and levels off once
+        #    blocks are much longer than tau_int; that plateau should match the tau_int
+        #    error bar (dashed line). Too few blocks make the estimate noisy again.
+        sizes = np.array([1, 2, 5, 10, 20, 50, 100, 200, 500, 1000])  # block lengths in saved sweeps
+        counts = len(kept) // sizes                                   # number of blocks of each length
+        se = np.array([blocking_error(kept, c) for c in counts])
+        scatter = se / np.sqrt(2 * (counts - 1))                      # uncertainty of each estimate
+        fig, ax = plt.subplots(figsize=(3.4, 2.6), layout="constrained")
+        ax.errorbar(sizes * every, se, yerr=scatter, marker="o", markersize=3, color="#2a78d6", label="blocking")
+        ax.axhline(error, color="gray", linestyle="--", label=r"$\tau_{\rm int}$ formula")
+        ax.axvline(BLOCK * every, color="gray", linestyle=":", label="block size used")
+        ax.set(xscale="log", xlabel="Block size (sweeps)", ylabel=r"Error of $\langle d \rangle$")
+        ax.legend(loc="lower right")
+        out = Path(sys.argv[2]).with_name("blocking" + Path(sys.argv[2]).suffix)
+        fig.savefig(out, dpi=200)
+        print(f"Saved {out}")
+
+        # 6. What blocking does, with the same blocks of BLOCK sweeps as the check above:
+        #    each block is replaced by its average. The averages scatter far less than single
+        #    sweeps and are nearly independent, so their spread gives the error:
+        #    SE = std(averages) / sqrt(number of blocks).
+        averages = kept[: blocks * BLOCK].reshape(blocks, BLOCK).mean(axis=1)
+        block_start = sweeps[start:][::BLOCK][:blocks]   # first sweep of each block
+        fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 4.6), layout="constrained")
+        a.plot(sweeps[start:], kept, color="lightgray", linewidth=0.3)
+        a.hlines(averages, block_start, block_start + BLOCK * every, colors="black", linewidth=1)
+        a.set(title=f"(a) {len(kept):,} sweeps (gray)\n{blocks} block averages (black)",
+              xlabel="Sweep", ylabel="Bond length $d$")
+        b.plot(np.arange(1, blocks + 1), averages, "o", markersize=2, color="#2a78d6")
+        b.axhline(mean, color="black", linewidth=1, label="mean of all sweeps")
+        b.axhline(exact, color="#eb6834", linestyle="--", label="exact")
+        b.set(title=f"(b) SE = std / √{blocks} = {averages.std(ddof=1) / np.sqrt(blocks):.5f}",
+              xlabel="Block", ylabel="Block average of $d$")
+        low, high = averages.min(), averages.max()
+        b.set_ylim(low - 0.45 * (high - low), high + 0.05 * (high - low))  # room for the legend
+        b.legend(loc="lower right")
+        out = Path(sys.argv[2]).with_name("blocks" + Path(sys.argv[2]).suffix)
+        fig.savefig(out, dpi=200)
+        print(f"Saved {out}")
 
 
 if __name__ == "__main__":
