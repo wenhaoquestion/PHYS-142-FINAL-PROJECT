@@ -15,8 +15,10 @@ W >= 5 tau_int(W) (Sokal's window). For an exponential decay this misses < 1%.
 Time unit: tau_int is in units of the spacing between saved samples. Multiply by
 the number of sweeps between saved samples to quote it in sweeps.
 
-Cross-check: cut the series into B equal, consecutive blocks much longer than
-tau_int. The block means are then nearly independent, so SE ≈ std(block means) / sqrt(B).
+Cross-check: cut the series into B consecutive blocks of L = M / B samples, with
+L much longer than tau_int. The block means are then nearly independent, so
+SE ≈ std(block means) / sqrt(B). The estimate stops changing once L is long
+enough; for the two-bead run (tau_int ≈ 2 sweeps) that happens by L ≈ 50.
 """
 
 import numpy as np
@@ -37,8 +39,12 @@ def mean_with_error(x):
 
 
 def blocking_error(x, blocks=50):
-    """Standard error of the mean from `blocks` equal, consecutive blocks (a cross-check)."""
+    """Standard error of the mean from `blocks` equal, consecutive blocks (a cross-check).
+
+    The second argument is the number of blocks, not their length; dustin/part_c.py
+    relies on this. Each block, len(x) // blocks samples, must be much longer than tau_int.
+    """
     x = np.asarray(x, dtype=float)
-    size = len(x) // blocks
+    size = len(x) // blocks                                         # samples per block
     means = x[: size * blocks].reshape(blocks, size).mean(axis=1)  # drop the few leftover samples
     return means.std(ddof=1) / np.sqrt(blocks)
