@@ -1,0 +1,95 @@
+% kevin_sections.tex: Kevin's sections of the polymer-collapse report only
+% (Part A, the two-bead test, and the pivot-move extension), as a standalone
+% document in the same Phys. Rev. Lett. (REVTeX 4.2) style as report/main.tex.
+% The team report (report/main.tex and kevin/report.tex) is not touched by this
+% file. Everything between \maketitle and \end{document} is the section text,
+% ready to copy into kevin/report.tex; the figure paths work from there too.
+%
+% Build from the kevin/ folder, twice so equation and figure numbers resolve:
+%   pdflatex -output-directory=outputs kevin_sections.tex
+% The PDF appears as outputs/kevin_sections.pdf.
+% nobalancelastpage: fill the left column first instead of evening out the two
+% columns, which in this short document left a blank gap in the right column.
+\documentclass[reprint,amsmath,amssymb,aps,prl,nobalancelastpage]{revtex4-2}
+\usepackage{graphicx}  % for the figures
+\usepackage{bm}        % for bold vectors such as \bm r
+
+\begin{document}
+
+\title{Polymer collapse report: Kevin's sections}
+\author{Kevin}
+\affiliation{University of California San Diego}
+\maketitle
+
+\paragraph{A. Two-bead test of the sampler.}
+With two beads the energy is the spring alone, $U=k(d-r_0)^2$, with $k=50$
+and $r_0=1$. The bond can point in any direction, so its length $d$ has the
+density
+\begin{equation}
+P(d)\propto d^2e^{-k(d-r_0)^2/T}.
+\label{eq:kevin-pd}
+\end{equation}
+Up to corrections of order $e^{-kr_0^2/T}=e^{-50}$, its mean is
+\begin{equation}
+\langle d\rangle=\frac{r_0^3+3r_0s^2}{r_0^2+s^2}\approx r_0+\frac{T}{kr_0},
+\qquad s^2=\frac{T}{2k},
+\label{eq:kevin-mean}
+\end{equation}
+so the $d^2$ factor stretches the bond by about $T/kr_0=0.02$ at $T=1$.
+Numerical integration of Eq.~\eqref{eq:kevin-pd} gives
+$\langle d\rangle=1.0198019802$, matching Eq.~\eqref{eq:kevin-mean} to all
+ten digits.
+
+Single-bead Metropolis moves (Gaussian steps of width 0.1, 70\% accepted)
+give $\langle d\rangle=1.02085\pm0.00147$ from 19,000 sweeps after 1,000
+sweeps of burn-in (Fig.~\ref{fig:kevin-bond}): 0.7 standard errors from the
+exact value and 14 above $r_0$, so the sampler resolves the stretching.
+Successive sweeps are correlated, so the error is $s\sqrt{2\tau_{\rm int}/M}$
+for $M$ samples with standard deviation $s$, where
+$\tau_{\rm int}=\tfrac12+\sum_{t=1}^{W}\rho(t)$ is cut off at the first lag
+$W\ge5\tau_{\rm int}$. Here $\tau_{\rm int}=2.06$ sweeps, so the naive error
+$s/\sqrt M$ is too small by a factor of 2. Splitting the run into 190 blocks
+of 100 sweeps gives a consistent error, 0.00146.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/bond_length.png}
+\caption{Two-bead test at $T=1$. (a) Bond length over the first 2,000
+sweeps; the dashed line marks the end of burn-in. (b) Histogram of the
+19,000 retained bond lengths and the exact density, Eq.~\eqref{eq:kevin-pd}.}
+\label{fig:kevin-bond}
+\end{figure}
+
+\paragraph{Extension: faster sampling with pivot moves.}
+Single-bead moves relax a long chain slowly. A pivot move picks an interior
+bead $k$ and one side of the chain, and rotates that side rigidly about bead
+$k$ by a uniformly random rotation $R$,
+$\bm r_j\to\bm r_k+R(\bm r_j-\bm r_k)$. The reverse rotation $R^{-1}$ is
+equally likely, so the proposal is symmetric and the Metropolis rule applies
+unchanged. Rotations keep every bond length fixed, so each attempted move is
+a pivot with probability $1/N$ and a single-bead move otherwise. A sweep
+costs the same with or without pivots, to within 6\%.
+
+In the swollen coil at $T=4$, pivots cut $\tau_{\rm int}$ of the squared
+radius of gyration $R_g^2$ from $279\pm52$, $1650\pm530$, and $5400\pm2000$
+sweeps to $6.7\pm0.2$, $11.7\pm0.3$, and $19.1\pm0.4$ for $N=8$, 16, and 32,
+a 42- to 280-fold speedup (Fig.~\ref{fig:kevin-pivot}). With single-bead
+moves alone, $\tau_{\rm int}\propto N^{2.1\pm0.3}$, close to the
+$N^{1+2\nu}\approx N^{2.2}$ expected for local moves with $\nu\approx0.6$.
+Both samplers give the same $\langle R_g^2\rangle$ within 1.5 standard
+errors. In the globule the speedup disappears: at $T=0.4$ and $N=16$ only
+0.5\% of pivots are accepted, because a rotated segment almost always
+overlaps the rest of the chain, and $\tau_{\rm int}$ changes only from
+$358\pm107$ to $315\pm88$ sweeps.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pivot.png}
+\caption{Pivot moves shorten the correlation time. Integrated autocorrelation
+time of $R_g^2$ at $T=4$ with single-bead moves only and with pivot moves
+added (about one per sweep), from runs of $2\times10^5$ to $10^6$ sweeps.
+Error bars are $\tau_{\rm int}\sqrt{2(2W+1)/M}$.}
+\label{fig:kevin-pivot}
+\end{figure}
+
+\end{document}

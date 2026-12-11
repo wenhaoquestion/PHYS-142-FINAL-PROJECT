@@ -90,21 +90,25 @@ def main():
           f"blocking check, {blocks} blocks of {BLOCK} saved sweeps: {blocking_error(kept, blocks):.5f}")
     print(f"MCMC - exact: {mean - exact:+.5f}, which is {(mean - exact) / error:+.2f} standard errors")
 
-    # 4. Optional figure (give a file name as the second argument):
+    # 4. Optional figure (give a file name as the second argument), sized for one column
+    #    of a Phys. Rev. Lett. page (3.4 inches wide). Panels carry only the labels (a) and (b),
+    #    as in a journal figure; the report's caption explains them.
     #    (a) the first 2000 saved sweeps of d, (b) the histogram of d against the normalized P(d).
     if len(sys.argv) > 2:
         plt.rcParams["font.size"] = 9
-        fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 4.6), layout="constrained")
+        fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 3.8), layout="constrained")
         sweeps = np.arange(1, len(d) + 1) * every
         a.plot(sweeps[:2000], d[:2000], color="#2a78d6", linewidth=0.6)
-        a.axvline(BURN_IN, color="gray", linestyle="--")
-        a.set(title="(a) dashed line: end of burn-in", xlabel="Sweep", ylabel="Bond length $d$")
+        a.axvline(BURN_IN, color="gray", linestyle="--")  # end of burn-in
+        a.set_title("(a)", loc="left")
+        a.set(xlabel="Sweep", ylabel="Bond length $d$")
         # density=True scales the histogram to unit area, like the normalized P(d).
         b.hist(kept, bins=80, density=True, color="#2a78d6", alpha=0.55, label="MCMC")
         grid = np.linspace(kept.min(), kept.max(), 400)
         p = grid**2 * np.exp(-K_BOND * (grid - R0) ** 2 / T) / moment(2, T)
         b.plot(grid, p, color="#eb6834", label="exact $P(d)$")
-        b.set(title="(b)", xlabel="Bond length $d$", ylabel="Probability density")
+        b.set_title("(b)", loc="left")
+        b.set(xlabel="Bond length $d$", ylabel="Probability density")
         b.legend(loc="upper right")
         fig.savefig(sys.argv[2], dpi=200)  # dpi only matters for .png; a .pdf stays vector
         print(f"Saved {sys.argv[2]}")
