@@ -1,8 +1,195 @@
-\paragraph{D. Sequence and structure.}
-\draftprompt{Compare the size, heat capacity and nonbonded H--H contact
-curves across all four sequences. State how you located collapse for each.
-At $T=0.3$, report the H and P root-mean-square distances to the whole-chain
-center of mass where defined. Show the individual contact maps for at least
-three independent seeds per sequence using common axes and a common color scale.
-Explain what replicate disagreement implies for uncertainty and discuss the
-evidence for a unique structure.}
+\documentclass[
+ reprint,
+ amsmath,
+ amssymb,
+ aps,
+]{revtex4-2}
+
+\usepackage{graphicx}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Manuscript Title: Subtitle}
+
+\author{Luca Georgescu}
+\email{lgeorgescu@ucsd.edu}
+\author{Second Author}
+\email{Second.Author@ucsd.edu}
+
+\affiliation{
+ University of California San Diego
+}
+
+\collaboration{Group: Double Well Potential with MCMC (A)}
+
+\date{\today}
+
+\begin{abstract}
+An article usually includes an abstract, a concise summary of the work covered at length in the main body of the article. 
+\end{abstract}
+
+\maketitle
+
+
+\section{Introduction}
+\label{sec:intro}
+
+
+\subsection{Motivation}
+Protein folding is a fundamental biological process through which a chain of amino acids adopts a three-dimensional structure that influences its biological function. Understanding the mechanisms underlying protein folding is important, as improper folding is associated with various diseases. However, the complexity of interactions within real proteins makes it extremely difficult to isolate the individual physical mechanisms responsible for folding.\\
+Polymer collapse models provide a simplified framework for investigating these mechanisms by representing amino acids as interacting beads. Polymer collapse can be understood as the balance between entropy, which favors extended configurations, and attractive interactions, which favor compact configurations at low temperatures. Although such models do not capture the full complexity of real proteins, they allow us to systematically investigate the effects of temperature and interaction strength on these protein structures.\\
+Our objective is to determine the extent to which our simplified polymer collapse model can accurately reproduce the fundamental features of real protein folding.
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Sequence Dependent Polymer Collapse}
+\label{sec:methods_sequence}
+To investigate the influence of sequence ordering on polymer collapse, we extended the homo-polymer model to a hydrophobic-polar (HP) model in which each bead was assigned either a hydrophobic (H) or polar (P) type. Thus, we used a modified Lennard-Jones potential, according to
+\begin{equation}
+U_{LJ} = \sum_{\substack{|i-j|\geq2}}4\left[\left(\frac{1}{r_{ij}}\right)^{12}-c_{ij}\left(\frac{1}{r_{ij}}\right)^6\right]
+\label{eq:hp_potential}
+\end{equation}
+where
+\begin{equation}
+c_{ij}=\begin{cases}
+1 & \text{if beads \textit{i} and \textit{j} are both H,}\\
+0 & \text{otherwise,}
+\end{cases}
+\end{equation}
+Consequently, only non-bonded H-H interactions retain an attractive component, while the harmonic bonds and short-range repulsion remain unchanged\\
+
+Four 16-bead sequences were investigated: $H_{16}$, $(HP)_8$, $(HHPP)_4$, and $H_8P_8$. The three mixed sequences have identical hydrophobic content, allowing sequence ordering to be investigated independently of composition.\\
+
+Simulations were conducted for all 4 sequences over the temperature range $0.2\leq T \leq 4.0$, with 120,000 burn-in sweeps followed by 600,000 production sweeps. Polymer collapse was characterized by the RMS radius of gyration, $\sqrt{\langle R_g^2\rangle}$, the heat capacity per bead, $C_V/N$, and the mean number of hydrophobic contact, $\langle n_{HH} \rangle$. Statistical uncertainties were estimated using an autocorrelation-informed block jackknife.\\
+
+To quantify hydrophobic clustering and structural organization, we defined the contact indicator
+\begin{equation}
+    I_{ij}(\mathbf{x}) =
+    \begin{cases}
+        1 & |i-j|\geq 2,\ r_{ij}<1.5, \\
+        0 & \text{otherwise},
+    \end{cases}
+    \label{eq:contact_indicator}
+\end{equation}
+The mean number of H-H contacts is then given by
+\begin{equation}
+    \langle n_{\mathrm{HH}}\rangle =
+    \left\langle
+        \sum_{i<j}c_{ij}I_{ij}
+    \right\rangle,
+    \label{eq:hh_contacts}
+\end{equation}
+while the contact probability between beads \textit{i} and \textit{j} is
+\begin{equation}
+    p_{ij} = \langle I_{ij}\rangle =
+    \frac{1}{M}\sum_{m=1}^{M}
+    I_{ij}(\mathbf{x}^{(m)}).
+    \label{eq:contact_probability}
+\end{equation}
+Here, M denotes the number of sampled production configurations. Contact maps were constructed at $T = 0.3$ using three independent random seeds per sequence to investigate the reproducibility of structural features.\\
+
+To investigate hydrophobic core formation, we additionally calculated the RMS radial distance for each bead type at $T = 0.3$
+\begin{equation}
+    R_X =
+    \sqrt{
+        \left\langle
+            \frac{1}{N_X}
+            \sum_{i\in X}
+            |\mathbf{r}_i-\mathbf{r}_{\mathrm{cm}}|^2
+        \right\rangle
+    },
+    \label{eq:radial_distance}
+\end{equation}
+where $X\in\{H,P\}$, $N_X$ is the number of beads of type $X$, and $\mathbf{r_{cm}}$ is the center of mass of the entire polymer. Comparing $R_H$ and $R_P$ provides a measure of preferential hydrophobic localization toward the polymer interior.
+
+\section{Results}
+
+\subsection{Sequence Dependent Polymer Collapse}
+\label{sec:results_sequence}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]
+    {figures/d_i_plot.png}
+    \caption{
+    Temperature dependence of (a) the RMS radius
+    of gyration, (b) the heat capacity per bead,
+    and (c) the mean number of hydrophobic
+    contacts for the four 16-bead sequences.
+    Error bars represent statistical uncertainties
+    estimated using an autocorrelation-informed
+    block jackknife.
+    }
+    \label{fig:sequence_comparison}
+\end{figure}
+\paragraph{Temperature dependence.} Fig.~\ref{fig:sequence_comparison} illustrates the dependence of polymer collapse on bead sequence. The all-H sequence (blue) remains the most contact throughout the investigated temperature range due to the greater number of attractive interactions. The alternating HP (orange) and HHPP (green) sequences exhibit pronounced decreases in RMS radius of gyration upon cooling, accompanied by heat capacity peaks near $T=0.4$ and $T=0.5$, respectively. These changes coincide with rapid increases in the number of H-H contacts, indicating that hydrophobic clustering drives the collapse. In contrast, the $H_8P_8$ sequence (red) maintains a relatively large radius of gyration despite increasing H-H contacts at low temperatures. This suggests that hydrophobic beads can form localized compact region without inducing collapse of the entire polymer. The contrasting behavior of the mixed sequences demonstrates that polymer collapse depends on sequence ordering in addition to hydrophobic content.
+
+\begin{figure}[htbp]
+    \centering
+
+    \includegraphics[width=0.7\columnwidth]
+    {figures/hp_radii.png}
+
+    \vspace{1mm}
+
+    \includegraphics[width=0.7\columnwidth]
+    {figs/polymer_configurations.png}
+
+    \caption{
+        Hydrophobic localization and representative
+        polymer configurations at $T=0.3$.
+        (a) RMS distances of hydrophobic and polar
+        beads from the center of mass of the polymer.
+        (b)--(e) Representative configurations of
+        the $H_{16}$, $(HP)_8$, $(HHPP)_4$, and
+        $H_8P_8$ sequences, respectively.
+        Blue and orange beads represent hydrophobic
+        and polar beads, respectively, while black
+        crosses indicate the polymer center of mass.
+        Configurations were selected by minimizing
+        the difference between their squared radii
+        of gyration and the corresponding ensemble
+        averages.
+    }
+    \label{fig:hydrophobic_core}
+\end{figure}
+
+\paragraph{Hydrophobic core formation.} To investigate hydrophobic core formation, we compared the RMS distances of hydrophobic and polar beads from the polymer center of mass at $T=0.3$. As shown in Fig.~\ref{fig:hydrophobic_core}(a), all mixed sequences exhibit $R_H < R_P$, with the greatest radial seperation observed for the $(HP)_8$ and $(HHPP)_4$ sequences. The representative configurations in Figs.~\ref{fig:hydrophobic_core}(c) and (d) illustrate this behavior, with hydrophobic beads preferentially occupying the polymer interior and polar beads extending outward. In contrast, the $H_8P_8$ sequence exhibits relatively large RMS distances for both bead types. As illustrated in Fig.~\ref{fig:hydrophobic_core}(e), the hydrophobic beads for a localized cluster connected to an extended polar tail, displacing the hydrophobic cluster from the center of mass of the entire polymer. This shows that hydrophobic clustering does not necessarily result in global polymer collapse or the formation of a centrally located hydrophobic cluster.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\columnwidth]
+    {figures/contact_maps.png}
+    \caption{
+    Contact probability matrices at $T=0.3$
+    for the four polymer sequences.
+    Each row corresponds to a different sequence,
+    while each column corresponds to an
+    independent simulation with a different
+    random seed. Contacts are defined as
+    non-bonded bead pairs with $r_{ij}<1.5$.
+    }
+    \label{fig:contact_maps}
+\end{figure}
+\paragraph{Contact maps and folding reproducibility.} Contact maps obtained at $T=0.3$ from three independent simulations reveal substantial differences in structural reproducibility between sequences. Fig.~\ref{fig:contact_maps} shows that the all-H sequence exhibits different contact patterns across random seeds, suggesting that the sampler explores many different compact configurations with similar energies. Such incomplete sampling cannot necessarily be captured by autocorrelation-informed jackknife uncertainties calculated within individual runs. In contrast, the mixed sequences exhibit consistent contact patterns across independent simulations, indicating reproducible sequence dependent structural features. That said, agreement between contact maps does not establish that the polymer has folded into a unique structure since different 3-dimensional configurations can produce similar averaged contact probabilities. A contact map averaged over a run can tell us which beads tend to interact, but it can not tell us the specific configuration which that polymer collapsed into.
+
+
+\section{Contributions}
+
+Luca Georgescu: Implemented and simulated the hydrophobic-polar polymer model for Problem D, investigated sequence dependent polymer collapse, hydrophobic core formation, and contact map reproducibility. Generated the respective figures, prepared and presented the motivation and Problem D slides, and wrote the corresponding sections of the final report.
+
+
+
+\appendix
+
+\section{AI Use Appendix}
+
+Luca Georgescu: I used ChatGPT to help me run my code through command line by adding arguments and implementing them into main. I also used it to help me implement block jackknife error and the contact\_counts and temperature\_scan functions. I had to correct and work with it to implement it correctly with the rest of my code. I also used ChatGPT to help me organize my sections and math in LaTeX for the final report.
+
+\bibliography{apssamp}
+
+\end{document}
