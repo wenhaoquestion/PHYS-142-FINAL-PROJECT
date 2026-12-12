@@ -6,6 +6,9 @@
 
 \begin{document}
 
+\title{Dustin's Intro/Speedup/Part C/Contributions/AI Index}
+\maketitle
+
 \section{Introduction}
 
 
@@ -37,6 +40,34 @@ pivot moves as a means of improving sampling efficiency.
 
 
 \section{Numba sampler speedup comparison}
+
+The original sampler recalculates the total potential
+energy for every proposed bead displacement, requiring
+$\mathcal{O}(N^2)$ operations per attempted move.
+Since only one bead is displaced at a time, we instead
+calculate the change in energy from interactions
+involving that bead, reducing the computational
+complexity to $\mathcal{O}(N)$. We further optimized
+the sampler using Numba's compilation
+of the energy calculations, Metropolis steps, and
+simulation loops, reducing the overhead of repeated
+Python operations.
+
+To quantify the performance improvement, both samplers
+were benchmarked over 500 sweeps at $T=1$ with a
+proposal step size of $s=0.1$ for chain lengths of
+$N=16$ and $N=32$. We report median runtimes across
+three repeated benchmarks, excluding the initial
+benchmark run and Numba compilation time.
+
+For $N=16$, the runtime decreased from 0.4166 s to
+0.01219 s, achieving a $34.2\times$ speedup.
+For $N=32$, the runtime decreased from 1.1401 s to
+0.04304 s, achieving a $26.5\times$ speedup.
+The combination of these optimizations substantially
+reduced the computational cost of our simulations,
+making longer Markov chains and larger parameter
+sweeps computationally feasible.
 
 
 \section{Methods}
@@ -245,7 +276,12 @@ not affect the bond energy.
 Dustin Jones Contributions:
 Introduction,
 Part C (Hastings Correction) Methods and Results,
-Optimized sampler
+Optimized Numba Sampler
+
+\section{AI Index}
+
+AI was used to assist with code development and
+debugging, figure generation, and the organization and LaTeX formatting of the report. Also helped with what was important to analyze. I had to correct AI to focus on what was important for our investigation, and exclude unnecessary analysis that it proposed when it wasn't relevent to our topic.
 
 
 \end{document}
