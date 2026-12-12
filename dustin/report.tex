@@ -9,6 +9,35 @@
 \section{Introduction}
 
 
+Protein folding involves the collapse of an extended
+chain of amino acids into a compact structure.
+While the interactions governing real proteins are
+complex, coarse-grained polymer models allow us to
+investigate the fundamental physics of this process.
+In this project, we represent amino acids as beads
+connected by harmonic bonds, with nonbonded interactions
+described by a Lennard-Jones potential.
+
+We use Markov chain Monte Carlo (MCMC) to sample
+equilibrium polymer configurations from the Boltzmann
+distribution. Our sampler employs the Metropolis
+algorithm, proposing displacements of individual beads
+and accepting or rejecting them based on changes in
+potential energy. We will use this model to explore different aspects of simplified protein folding computationally.
+
+We first validate our sampler against an analytical
+two-bead system before investigating the temperature
+dependence of polymer collapse. We then examine how
+asymmetric proposal distributions affect equilibrium
+sampling and whether the Hastings correction recovers
+the expected statistics. Finally, we introduce
+hydrophobic and polar beads to investigate how sequence
+ordering influences polymer structure and explore
+pivot moves as a means of improving sampling efficiency.
+
+
+\section{Numba sampler speedup comparison}
+
 
 \section{Methods}
 
@@ -213,6 +242,10 @@ not affect the bond energy.
 
 \section{Contributions}
 
+Dustin Jones Contributions:
+Introduction,
+Part C (Hastings Correction) Methods and Results,
+Optimized sampler
 
 
 \end{document}
