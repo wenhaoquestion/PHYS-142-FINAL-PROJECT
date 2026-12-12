@@ -37,3 +37,37 @@ Use independent seeds, inspect relaxation, and record where production starts. C
 Repeat the biased uncorrected run for two beads at $T=1$ and compare the mean bond length with Kevin’s quadrature value. To explain it, write the change in $r_2-r_1$ when bead 1 or bead 2 moves. Those choices have equal probability and opposite signs, giving a symmetric proposal for the relative coordinate.
 
 **Report and talk.** Give Kevin your two-bead comparison for review. Write the Methods speedup and Part C results, including the ratio derivation and three-mode table. Use minutes 10–15 to explain one directional move, show the measured tensor components with uncertainties, and close with the two-bead check.
+
+
+
+
+## Reproducing Part C
+
+Run the following commands from the repository root
+after installing the dependencies in requirements.txt.
+
+```sh
+# Benchmark the optimized sampler
+python -m dustin.benchmark
+
+# Generate the full Part C simulation data
+python -m dustin.part_c
+
+# Generate burn-in plots
+python -m dustin.part_c --plot-burn-in
+
+# Generate the results table
+python -m dustin.part_c --table
+
+# Reproduce the two-bead experiment
+python -m dustin.part_c --two-bead
+```
+
+The main experiment uses 10 fixed random seeds per
+proposal, 620,000 sweeps per run, 20,000 burn-in
+sweeps, and a recording interval of 10 sweeps.
+
+Processed results are saved in dustin/data/,
+figures in dustin/figures/, and simulation data
+in dustin/outputs/.
+
