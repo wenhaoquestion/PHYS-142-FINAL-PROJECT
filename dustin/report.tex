@@ -1,6 +1,217 @@
-\paragraph{C. Proposal bias.}
-\draftprompt{Derive the reverse-to-forward Gaussian proposal ratio for the
-Hastings rule~\cite{Hastings:1970}. At $N=16$, $T=1$, compare the three
-samplers' mean $R_g^2$, diagonal tensor entries, acceptance and autocorrelation
-times. Use uncertainties when assessing agreement or directional anisotropy.
-Test and explain the $N=2$ bond-length result.}
+\documentclass[reprint,amsmath,amssymb,aps,prl]{revtex4-2}
+
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\section{Introduction}
+
+
+
+\section{Methods}
+
+% BEGIN DUSTIN METHODS
+
+\paragraph{C. Proposal bias and the Hastings correction.}
+
+We investigated how introducing a directional bias into
+the proposal distribution affects the equilibrium
+configurations sampled by the Metropolis algorithm.
+By comparing symmetric, biased uncorrected, and
+Hastings-corrected proposals, we tested whether the
+Hastings correction recovers the expected equilibrium
+statistics without changing the underlying energy function.
+
+For the biased proposal, the displacement of a randomly
+selected bead is drawn from
+\begin{equation}
+\bm{\delta}\sim\mathcal{N}(\bm{\mu},s^2I),
+\qquad \bm{\mu}=s\hat{\bm{x}}.
+\end{equation}
+The forward and reverse proposal densities are
+\begin{align}
+q(\bm{x}'|\bm{x})
+&=C\exp\left(
+-\frac{|\bm{\delta}-\bm{\mu}|^2}{2s^2}
+\right),\\
+q(\bm{x}|\bm{x}')
+&=C\exp\left(
+-\frac{|\bm{\delta}+\bm{\mu}|^2}{2s^2}
+\right),
+\end{align}
+where $C=N^{-1}(2\pi s^2)^{-3/2}$ is the common
+normalization factor. Taking their ratio cancels $C$,
+giving the Hastings factor
+\begin{equation}
+\frac{q(\bm{x}|\bm{x}')}{q(\bm{x}'|\bm{x})}
+=
+\exp\left(
+-\frac{2\bm{\mu}\cdot\bm{\delta}}{s^2}
+\right)
+=
+e^{-2\delta_x/s}.
+\end{equation}
+The corrected acceptance probability is therefore
+\begin{equation}
+A=\min\left(1,
+e^{-\Delta U/T-2\delta_x/s}\right).
+\end{equation}
+
+We simulated a 16-bead all-H chain at $T=1$ with
+step size $s=0.12$ and ten independent seeds per
+proposal. All chains began straight along the $x$
+axis. We discarded 20,000 burn-in sweeps and retained
+600,000 production sweeps per run, recording every
+tenth sweep.
+
+The diagonal components of the gyration tensor,
+\begin{equation}
+S_{\alpha\alpha}
+=\frac{1}{N}\sum_{i=1}^{N}
+(r_{i,\alpha}-r_{\mathrm{cm},\alpha})^2,
+\end{equation}
+measure the spread of the chain along each coordinate
+axis. In particular, $S_{xx}-S_{yy}$ measures the
+difference in spread along $x$ and $y$, and its
+equilibrium expectation is zero by rotational symmetry.
+
+For the two-bead case ($N=2$), we used four independent
+seeds, 200,000 sweeps per run, and a burn-in of 1,000 sweeps.
+
+% END DUSTIN METHODS
+
+\section{Results}
+
+% BEGIN DUSTIN RESULTS
+
+\paragraph{C. Proposal bias and the Hastings correction.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]
+{part_c_cropped_burn_in.png}
+\caption{Evolution of $S_{xx}-S_{yy}$ for the origianl symmetric proposal (LEFT) and non-corrected hastings (RIGHT). Each trace represents an
+independent seed, averaged over blocks of 1,000
+sweeps. The dashed vertical line marks the burn-in
+cutoff at 20,000 sweeps.}
+\label{fig:dustin-burn-in}
+\end{figure}
+
+Figure~\ref{fig:dustin-burn-in} shows that the initial all-x configuration largely subsides within 15,000 sweeps.
+While the symmetric and Hastings-corrected samplers
+fluctuate around zero, the uncorrected sampler
+maintains a positive anisotropy, fluctuating around
+values of 1.5. The directional bias therefore
+persists beyond burn-in, suggesting a systematic
+deformation rather than an effect of the initial
+configuration.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of the three samplers at $N=16$
+and $T=1$. Parentheses denote autocorrelation-aware
+standard errors in the final digits.
+$\tau_{\mathrm{int}}$ is the mean integrated
+autocorrelation time of $R_g^2$ in sweeps.}
+\label{tab:dustin-proposals}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+ & Symmetric & Uncorrected & Hastings \\
+\hline
+$\langle R_g^2\rangle$
+& $2.177(8)$ & $2.999(21)$ & $2.192(14)$ \\
+$\langle S_{xx}\rangle$
+& $0.721(7)$ & $1.861(22)$ & $0.740(13)$ \\
+$\langle S_{yy}\rangle$
+& $0.726(7)$ & $0.572(4)$ & $0.720(9)$ \\
+$\langle S_{zz}\rangle$
+& $0.730(6)$ & $0.566(4)$ & $0.732(10)$ \\
+$\langle S_{xx}-S_{yy}\rangle$
+& $-0.005(10)$ & $1.290(23)$ & $0.020(18)$ \\
+Acceptance
+& $0.417$ & $0.350$ & $0.201$ \\
+$\tau_{\mathrm{int}}$
+& $766$ & $740$ & $2004$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+The results in Table~\ref{tab:dustin-proposals}
+show that the uncorrected bias increases
+$\langle R_g^2\rangle$ by 38\%. The increase in
+$\langle S_{xx}\rangle$ and decrease in
+$\langle S_{yy}\rangle$ and $\langle S_{zz}\rangle$
+indicate that the chain becomes elongated along
+the $x$ direction while contracting along the
+other axes.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]
+{part_c_comparison.png}
+\caption{Comparison of directional anisotropy (left)
+and mean squared radius of gyration (right).
+The dashed line marks the expected zero anisotropy,
+and the shaded band marks the symmetric sampler's
+mean $R_g^2$ and standard error. The Hastings
+correction restores agreement with the symmetric
+sampler in both observables.}
+\label{fig:dustin-comparison}
+\end{figure}
+
+As shown in Fig.~\ref{fig:dustin-comparison}, the
+uncorrected sampler produces an anisotropy of
+$1.290\pm0.023$, far from the expected value of zero.
+Its larger radius of gyration further demonstrates
+that the proposal bias changes the sampled
+configurations.
+
+With the Hastings correction, the anisotropy becomes
+$0.020\pm0.018$, which is basically zero, and the mean
+squared gyration radius agrees with the symmetric
+sampler within one combined standard error.
+However, this correction comes at a computational
+cost, relative to the symmetric sampler, acceptance
+decreases from 41.7\% to 20.1\%, while the
+autocorrelation time increases by a factor of 2.6.
+
+\paragraph{The two-bead case.}
+
+Interestingly, the uncorrected biased sampler still
+reproduces the correct mean bond length for $N=2$.
+All three
+samplers agree with the exact result
+$\langle d\rangle=1.019802$ from Part A.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]
+{part_c_two_bead.png}
+\caption{Two-bead comparison at $T=1$.
+Left: all three samplers reproduce the exact mean
+bond length within statistical uncertainty.
+Right: representative center-of-mass trajectories
+show substantial drift along $x$ for the uncorrected
+sampler.}
+\label{fig:dustin-two-bead}
+\end{figure}
+
+For two beads, moving either bead is equally likely
+to produce opposite changes in the relative coordinate
+$\bm{r}=\bm{r}_2-\bm{r}_1$. The bond therefore
+experiences a symmetric effective proposal even
+when individual bead displacements are biased.
+The bias instead produces center-of-mass drift,
+which does not affect the bond energy.
+
+
+% END DUSTIN RESULTS
+
+
+\section{Contributions}
+
+
+
+\end{document}
